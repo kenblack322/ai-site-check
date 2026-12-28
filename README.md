@@ -3,6 +3,8 @@
 **Free launch check for sites built with Lovable, Bolt, v0, Replit, Framer AI, Webflow AI or Cursor. Finds the dead backend, the form that sends nothing and the leaked API key before your customers do.**
 
 [![npm](https://img.shields.io/npm/v/ai-site-check)](https://www.npmjs.com/package/ai-site-check) [![license: MIT](https://img.shields.io/npm/l/ai-site-check)](LICENSE) [![GitHub stars](https://img.shields.io/github/stars/kenblack322/ai-site-check?style=flat)](https://github.com/kenblack322/ai-site-check/stargazers) [![Glama](https://glama.ai/mcp/servers/kenblack322/ai-site-check/badges/score.svg)](https://glama.ai/mcp/servers/kenblack322/ai-site-check) [![mcptry](https://mcptry.com/badge/dev.misharin/ai-site-check)](https://mcptry.com/servers/dev.misharin/ai-site-check)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-kenblack322-ai-site-check-5f3d69dd/badge.svg)](https://www.tensorblock.co/mcp/servers/github-kenblack322-ai-site-check-5f3d69dd)
+
 
 ![ai-site-check quick check on a test site with planted problems](docs/demo.gif)
 
