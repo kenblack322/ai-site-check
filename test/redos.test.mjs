@@ -22,6 +22,12 @@ const htmlInputs = {
   'bad closing tags': '<script>' + rep('</script x'),
   'amp run': '&' + 'a'.repeat(N - 1),
   'spaces': ' '.repeat(N),
+  'open comments': rep('<!--'),
+  'comment dash run': '<!--' + '-'.repeat(N - 4),
+  'comment double dash': '<!--' + 'a--b'.repeat(Math.ceil(N / 4)).slice(0, N - 4),
+  'comment gt run': '<!--' + 'a>'.repeat(Math.ceil(N / 2)).slice(0, N - 4),
+  'abrupt empty comments': rep('<!-->'),
+  'abrupt dash comments': rep('<!--->'),
 };
 for (const [k, v] of Object.entries(htmlInputs)) timed(`htmlToText ${k}`, () => htmlToText(v));
 
@@ -53,6 +59,36 @@ timed('aiVisibility robots', () => aiVisibility({ html: '', text: '', robotsTxt:
 const page = '<html><head><style>a{}</style><script>var x="<b>";</script></head><body><h1>Hi</h1><noscript>no</noscript><p>a &amp; b</p><script >x</script ></body></html>';
 const t = htmlToText(page);
 if (t !== 'Hi a b') { console.log(`FAIL htmlToText normal page: "${t}"`); fail++; } else console.log('PASS htmlToText normal page');
+
+const commentCases = [
+  ['comment gt before script', '<!-- 2 > 1 <script> --><h1>Visible Title</h1><script>x()</script>', 'Visible Title'],
+  ['comment gt before style', '<!-- 2 > 1 <style> --><h1>Visible Title</h1><style>a{}</style>', 'Visible Title'],
+  ['comment gt before noscript', '<!-- 2 > 1 <noscript> --><h1>Visible Title</h1><noscript>no</noscript>', 'Visible Title'],
+  ['comment hidden text', '<!-- hidden text --><p>Shown</p>', 'Shown'],
+  ['comment gt hidden text', '<!-- a > b hidden text --><p>Shown</p>', 'Shown'],
+  ['comment unclosed EOF', 'Visible<!-- unclosed comment', 'Visible'],
+  ['comment unclosed gt script', 'Visible<!-- a > b <script>hidden', 'Visible'],
+  ['comment abrupt >', '<!--><p>Shown</p>', 'Shown'],
+  ['comment abrupt ->', '<!---><p>Shown</p>', 'Shown'],
+  ['comment empty ---->', '<!----><p>Shown</p>', 'Shown'],
+  ['comment bang close --!>', '<!-- hidden --!><p>Shown</p>', 'Shown'],
+  ['comment gt bang close --!>', '<!-- a > b --!><p>Shown</p>', 'Shown'],
+  ['comment invalid start <!---!>', '<!---!>still hidden --><p>Shown</p>', 'Shown'],
+  ['comment triple dash close', '<!-- a ---><p>Shown</p>', 'Shown'],
+  ['comment inner double dash', '<!-- a -- b --! c --><p>Shown</p>', 'Shown'],
+  ['comment gt inner double dash', '<!-- a > -- b --! c --><p>Shown</p>', 'Shown'],
+  ['comment abrupt > before later comment', '<!--><p>Shown</p><!-- end -->', 'Shown'],
+  ['comment abrupt -> before later comment', '<!---><p>Shown</p><!-- end -->', 'Shown'],
+  ['comment adjacent text', 'a<!--x-->b', 'a b'],
+  ['comment empty inline', 'a<!-->b', 'a b'],
+  ['comment only unclosed', '<!--', ''],
+  ['comment nested opener', '<!-- <!-- --><p>Shown</p>', 'Shown'],
+];
+for (const [name, input, expected] of commentCases) {
+  const got = htmlToText(input);
+  if (got !== expected) { console.log(`FAIL htmlToText ${name}: got "${got}", expected "${expected}"`); fail++; }
+  else console.log(`PASS htmlToText ${name}`);
+}
 
 console.log(fail ? `\n${fail} FAILED` : '\nall passed');
 process.exit(fail ? 1 : 0);

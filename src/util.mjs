@@ -100,9 +100,21 @@ export const sameSite = (a, b) => host(a).replace(/^www\./, '') === host(b).repl
 export const normPath = (u) => { try { const x = new URL(u); return x.origin + (trimSlashesEnd(x.pathname) || '/'); } catch { return u; } };
 export const trunc = (s, n = 140) => (s && s.length > n ? s.slice(0, n - 1) + '…' : s);
 
-// Linear-time HTML to visible text: drops script/style/noscript blocks and all tags by scanning, no backtracking regexes.
+// Linear-time HTML to visible text: drops comments, script/style/noscript blocks and all tags by scanning, no backtracking regexes.
 const RAW_BLOCKS = ['script', 'style', 'noscript'];
 const isNameChar = (c) => /[a-z0-9_-]/i.test(c || '');
+function findCommentClose(html, lt) {
+  const from = lt + 4;
+  if (html[from] === '>') return from + 1;
+  if (html[from] === '-' && html[from + 1] === '>') return from + 2;
+  let j = html.indexOf('--', from);
+  while (j !== -1) {
+    if (html[j + 2] === '>') return j + 3;
+    if (html[j + 2] === '!' && html[j + 3] === '>') return j + 4;
+    j = html.indexOf('--', j + 1);
+  }
+  return -1;
+}
 function rawBlockAt(html, i) {
   for (const name of RAW_BLOCKS) {
     if (html.slice(i + 1, i + 1 + name.length).toLowerCase() === name && !isNameChar(html[i + 1 + name.length])) return name;
@@ -130,6 +142,13 @@ export function htmlToText(html) {
     const lt = html.indexOf('<', i);
     if (lt === -1) { out.push(html.slice(i)); break; }
     if (lt > i) out.push(html.slice(i, lt));
+    if (html.startsWith('<!--', lt)) {
+      const end = findCommentClose(html, lt);
+      if (end === -1) break;
+      out.push(' ');
+      i = end;
+      continue;
+    }
     const gt = html.indexOf('>', lt + 1);
     if (gt === -1) { out.push(html.slice(lt)); break; }
     if (gt === lt + 1) { out.push('<>'); i = gt + 1; continue; }
